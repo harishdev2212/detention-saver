@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detention Saver</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ── Header ── -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🛡️</div>
+      <div>
+        <h1>Detention Saver</h1>
+        <div class="tagline">// your attendance survival kit</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Subject Info ── -->
+  <div class="card">
+    <div class="card-title">Subject Details</div>
+    <div class="grid-2" style="margin-bottom:14px">
+      <div>
+        <label>Subject Name</label>
+        <input type="text" id="subjectName" placeholder="e.g. Mathematics" oninput="calculate()">
+      </div>
+      <div>
+        <label>Current Attendance %</label>
+        <input type="number" id="currentPct" placeholder="75" min="0" max="100" oninput="calculate()">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <label>Total Classes Conducted</label>
+        <input type="number" id="totalClasses" placeholder="60" min="0" oninput="calculate()">
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Semester Dates ── -->
+  <div class="card">
+    <div class="card-title">Semester Timeline</div>
+    <div class="grid-2">
+      <div>
+        <label>Today's Date</label>
+        <input type="date" id="todayDate" oninput="calculate()">
+      </div>
+      <div>
+        <label>Semester End Date</label>
+        <input type="date" id="endDate" oninput="calculate()">
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Timetable ── -->
+  <div class="card">
+    <div class="card-title">Weekly Timetable (Classes per Day)</div>
+    <div style="overflow-x:auto">
+      <table class="timetable">
+        <thead>
+          <tr>
+            <th>Day</th>
+            <th>Classes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="day-label">Monday</td>
+            <td><input type="number" id="mon" placeholder="0" min="0" max="20" value="0" oninput="calculate()"></td>
+          </tr>
+          <tr>
+            <td class="day-label">Tuesday</td>
+            <td><input type="number" id="tue" placeholder="0" min="0" max="20" value="0" oninput="calculate()"></td>
+          </tr>
+          <tr>
+            <td class="day-label">Wednesday</td>
+            <td><input type="number" id="wed" placeholder="0" min="0" max="20" value="0" oninput="calculate()"></td>
+          </tr>
+          <tr>
+            <td class="day-label">Thursday</td>
+            <td><input type="number" id="thu" placeholder="0" min="0" max="20" value="0" oninput="calculate()"></td>
+          </tr>
+          <tr>
+            <td class="day-label">Friday</td>
+            <td><input type="number" id="fri" placeholder="0" min="0" max="20" value="0" oninput="calculate()"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Results Section ── -->
+  <div id="resultsSection">
+
+    <!-- Attendance Hero -->
+    <div class="card" id="heroCard">
+      <div class="card-title">
+        Current Attendance
+        <span id="statusPill" class="pill safe">SAFE</span>
+      </div>
+
+      <div class="stat-hero">
+        <div class="stat-pct" id="pctDisplay" style="color: var(--accent)">—</div>
+        <div class="stat-label" id="attendedDisplay">Enter details above to see results</div>
+        <div class="progress-wrap">
+          <div class="progress-track">
+            <div class="target-line" style="left:75%"></div>
+            <div class="progress-fill" id="progressFill" style="width:0%; background: var(--accent)"></div>
+          </div>
+          <div class="progress-markers">
+            <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="stats-row">
+        <div class="stat-box" id="boxAttended">
+          <div class="stat-num" id="numAttended">—</div>
+          <div class="stat-desc">Attended</div>
+        </div>
+        <div class="stat-box" id="boxTotal">
+          <div class="stat-num" id="numTotal">—</div>
+          <div class="stat-desc">Total So Far</div>
+        </div>
+        <div class="stat-box" id="boxRemaining">
+          <div class="stat-num" id="numRemaining">—</div>
+          <div class="stat-desc">Remaining</div>
+        </div>
+        <div class="stat-box" id="boxGrand">
+          <div class="stat-num" id="numGrand">—</div>
+          <div class="stat-desc">Grand Total</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Required Classes -->
+    <div class="card">
+      <div class="card-title">Classes Required to Reach Target</div>
+
+      <div id="detentionAlert" class="alert danger-alert">
+        🚨 DETENTION UNAVOIDABLE — Attendance cannot reach 75% even if you attend all remaining classes.
+      </div>
+      <div id="safeAlert" class="alert safe-alert">
+        ✅ You're already above 75% — keep it up!
+      </div>
+
+      <div class="req-grid" style="margin-top:14px">
+        <div class="req-card green" id="reqCard75">
+          <div class="req-target" style="color:var(--accent)">≥ 75% Target</div>
+          <div class="req-num" id="req75">—</div>
+          <div class="req-sub" id="reqSub75">classes to attend</div>
+        </div>
+        <div class="req-card blue" id="reqCard90">
+          <div class="req-target" style="color:var(--blue)">≥ 90% Target</div>
+          <div class="req-num" id="req90">—</div>
+          <div class="req-sub" id="reqSub90">classes to attend</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bunk Meter -->
+    <div class="card">
+      <div class="card-title">Safe-to-Bunk Meter</div>
+      <div class="bunk-meter">
+        <div class="meter-label">
+          <div>
+            <div style="font-size:12px;color:var(--muted);font-family:var(--mono);margin-bottom:4px">CLASSES YOU CAN SKIP</div>
+            <div class="meter-value" id="bunkValue" style="color:var(--accent)">—</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:12px;color:var(--muted);font-family:var(--mono);margin-bottom:4px">STATUS</div>
+            <div id="bunkStatus" style="font-size:14px;font-weight:700">—</div>
+          </div>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill" id="bunkFill" style="width:0%;background:var(--accent)"></div>
+        </div>
+        <div class="meter-ticks">
+          <span>0</span><span>5</span><span>10</span><span>15</span><span>20+</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- What-If Calculator -->
+    <div class="card">
+      <div class="card-title">What-If Calculator</div>
+      <label class="whatif-toggle" for="whatifToggle">
+        <input type="checkbox" id="whatifToggle" onchange="updateWhatIf()">
+        <div class="toggle-pill"></div>
+        <span>If I skip my next class…</span>
+      </label>
+      <div class="whatif-result" id="whatifResult">
+        <div style="margin-bottom:8px;color:var(--muted);font-size:11px;letter-spacing:0.06em;text-transform:uppercase">
+          Your attendance would become
+        </div>
+        <span class="whatif-pct" id="whatifPct">—</span>
+        <span style="font-size:18px;font-weight:700;margin-left:4px">%</span>
+        <div style="margin-top:10px;font-size:12px;color:var(--muted)" id="whatifImpact"></div>
+      </div>
+    </div>
+
+  </div><!-- /resultsSection -->
+
+</div><!-- /app -->
+
+<script src="script.js"></script>
+</body>
+</html>
